@@ -33,12 +33,13 @@ private data class SearchRequest(
 class ApiException(message: String) : Exception(message)
 
 /**
- * Talks to Supabase's REST API (PostgREST). The anon key is meant to be public;
+ * Talks to Supabase's REST API (PostgREST). The publishable key is meant to be public;
  * row level security in schema.sql makes `places` read-only for it.
+ * Publishable keys are not JWTs, so they go in the `apikey` header only.
  */
 class PlacesApi(
     private val baseUrl: String,
-    private val anonKey: String,
+    private val publishableKey: String,
 ) {
     @OptIn(ExperimentalSerializationApi::class)
     private val json = Json {
@@ -51,8 +52,7 @@ class PlacesApi(
         install(ContentNegotiation) { json(json) }
         install(HttpTimeout) { requestTimeoutMillis = 15_000 }
         defaultRequest {
-            header("apikey", anonKey)
-            header("Authorization", "Bearer $anonKey")
+            header("apikey", publishableKey)
         }
     }
 

@@ -13,7 +13,7 @@ import com.ritik.musafir.ui.TravelTheme
 /** Shared entry point for Android and desktop. */
 @Composable
 fun App() {
-    val api = remember { PlacesApi(AppConfig.SUPABASE_URL, AppConfig.SUPABASE_ANON_KEY) }
+    val api = remember { PlacesApi(AppConfig.SUPABASE_URL, AppConfig.SUPABASE_PUBLISHABLE_KEY) }
     TravelTheme {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             SearchScreen(api)

@@ -39,7 +39,7 @@ Tech: Kotlin 2.4.21, Compose Multiplatform 1.13.0, AGP 9.4.1, Gradle 9.6.0, comp
 ### 1. Database
 1. Create a free project at [supabase.com](https://supabase.com) in the Mumbai region.
 2. SQL Editor → New query → paste `backend/schema.sql` → Run. Expect "Success. No rows returned."
-3. Note the **Project URL** and the **anon / publishable key** (Connect, or Project Settings → API).
+3. Note the **Project URL** and the **publishable key** (Connect, or Project Settings → API).
 
 ### 2. Import places
 ```bash
@@ -60,7 +60,7 @@ Re-running is safe: rows upsert by OSM id, and rows marked `curated = true` are 
 3. Android: run the `app` configuration. Desktop: `./gradlew :composeApp:run`.
 
 ## Keys and secrets
-- The Supabase **anon / publishable** key is public by design; row level security makes `places` read-only for it.
+- The Supabase **publishable** key is public by design; row level security makes `places` read-only for it.
 - Never commit the **service_role / secret** key or the database password. `DATABASE_URL` lives in your shell, not in the repo.
 
 ## Credits
