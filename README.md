@@ -6,7 +6,7 @@ Android first, desktop next, from one Kotlin Multiplatform codebase.
 
 ## Status
 
-1. Place database, OpenStreetMap importer, search screen: **built, runs on the emulator; needs Supabase keys**
+1. Place database, OpenStreetMap importer, search screen: **done.** 8,536 places loaded (Himachal 5,027, Uttarakhand 3,509), app connected to Supabase
 2. Map screen with pins (MapLibre): next
 3. Itinerary engine: ordering, days, transport per leg
 4. Place pages: Wikivoyage, photos, YouTube vlogs
@@ -26,6 +26,7 @@ Musafir/                    open this folder in Android Studio
 │       ├── commonMain/     models, Supabase client, search screen, theme
 │       └── desktopMain/    desktop window
 ├── backend/schema.sql      Supabase database: places table, indexes, search_places() function
+├── backend/import_osm.sql  in-database OpenStreetMap importer (import_osm function)
 └── pipeline/               Python job that imports places from OpenStreetMap
     ├── categories.py       OSM tag → app category rules, Overpass query groups, state codes
     ├── osm_import.py       fetch → classify → upsert
@@ -42,6 +43,10 @@ Tech: Kotlin 2.4.21, Compose Multiplatform 1.13.0, AGP 9.4.1, Gradle 9.6.0, comp
 3. Note the **Project URL** and the **publishable key** (Connect, or Project Settings → API).
 
 ### 2. Import places
+
+**Option A — inside Supabase (no password, no Python).** Run `backend/import_osm.sql` once in the SQL editor. It adds an `import_osm()` function that fetches from the Overpass API through Postgres's `http` extension, retries when the server is busy, and upserts into `places`. Then call it once per state and query group (filters are in `pipeline/categories.py`). This is how the current Himachal and Uttarakhand data was loaded.
+
+**Option B — Python pipeline (for scheduled or bulk runs).**
 ```bash
 cd pipeline
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate

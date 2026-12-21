@@ -66,7 +66,7 @@ QUERY_GROUPS = {
 # OSM areas are tagged with ISO 3166-2 codes. Add states here as coverage grows.
 STATES = {
     "HP": "IN-HP",  # Himachal Pradesh
-    "UT": "IN-UT",  # Uttarakhand
+    "UT": "IN-UK",  # Uttarakhand (OSM uses IN-UK; the app keeps the short code UT)
 }
 
 
