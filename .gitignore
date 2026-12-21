@@ -1,0 +1,21 @@
+# Gradle / IDE
+.gradle/
+build/
+.idea/
+*.iml
+local.properties
+.kotlin/
+captures/
+
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
+pipeline/places_*.json
+
+# Secrets
+.env
+
+# Local
+.gradle/
+_to_delete/

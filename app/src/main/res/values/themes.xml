@@ -1,0 +1,4 @@
+<resources>
+    <!-- Compose draws the UI; this theme only sets the window before Compose starts. -->
+    <style name="Theme.Musafir" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
