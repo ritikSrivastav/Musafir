@@ -12,7 +12,7 @@ Android first, desktop next, from one Kotlin Multiplatform codebase.
 4. Place pages: **done.** Wikipedia summary and Wikimedia Commons photo (found through the place's Wikidata tag, or a nearby article whose title matches allowing spelling variants like Hadimba/Hidimba), YouTube vlog / blog / Wikivoyage links, directions, nearby places
 5. Research engine: blog and vlog summaries with sources
 6. Offline maps and trips: **done.** Save trips on the device and reopen them later; download the trip area's map (zoom 8–14) for use without signal
-7. Curated treks, permits and road alerts for Himachal and Uttarakhand
+7. Curated treks, permits and road alerts for Himachal and Uttarakhand: **built, awaiting emulator test.** "Before you go" on each place (3-day Open-Meteo forecast with snow / heavy-rain / storm / black-ice warnings, permits such as Rohtang, Char Dham registration, Valley of Flowers, Gangotri NP, Spiti PAP for foreigners, passes closed this month, curated treks nearby, live road-status links, emergency numbers) and trip-wide alerts on the itinerary. Rules live in `data/Curated.kt`, checked Dec 2026, and work offline
 8. All-India rollout
 9. Desktop app
 
@@ -33,7 +33,7 @@ Musafir/                    open this folder in Android Studio
     └── test_osm_import.py  offline tests
 ```
 
-Everything uses free, keyless sources: OpenStreetMap, OpenFreeMap, OSRM, Wikipedia, Wikidata, Wikimedia Commons, Wikivoyage. No Google APIs.
+Everything uses free, keyless sources: OpenStreetMap, OpenFreeMap, OSRM, Open-Meteo, Wikipedia, Wikidata, Wikimedia Commons, Wikivoyage. No Google APIs.
 
 Tech: Kotlin 2.5.0, multiplatform-settings 1.3, MapLibre Compose 0.22.0, Coil 3.3, Compose Multiplatform 1.13.0, AGP 9.4.1, Gradle 9.6.0, compileSdk 37.2, Ktor 3.6, Supabase (Postgres + PostGIS), Python 3 for the pipeline.
 

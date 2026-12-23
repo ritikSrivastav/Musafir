@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import com.ritik.musafir.data.PlacesApi
 import com.ritik.musafir.data.RoutingApi
 import com.ritik.musafir.data.SavedTrips
+import com.ritik.musafir.data.WeatherApi
 import com.ritik.musafir.data.WikiApi
 import com.ritik.musafir.model.Category
 import com.ritik.musafir.model.Place
@@ -79,7 +80,7 @@ import org.maplibre.spatialk.geojson.Position
 /** The main screen: a map with search on top and the trip (or a place page) at the bottom. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MapScreen(api: PlacesApi, routing: RoutingApi, wiki: WikiApi) {
+fun MapScreen(api: PlacesApi, routing: RoutingApi, wiki: WikiApi, weather: WeatherApi) {
     val trip = remember { TripState(routing) }
     val scope = rememberCoroutineScope()
 
@@ -230,6 +231,7 @@ fun MapScreen(api: PlacesApi, routing: RoutingApi, wiki: WikiApi) {
                     place = place,
                     api = api,
                     wiki = wiki,
+                    weather = weather,
                     inTrip = trip.contains(place),
                     onToggleTrip = { if (trip.contains(place)) trip.remove(place) else trip.add(place) },
                     onOpenPlace = { selected = it },
@@ -238,6 +240,7 @@ fun MapScreen(api: PlacesApi, routing: RoutingApi, wiki: WikiApi) {
             } else {
                 TripPanel(
                     trip = trip,
+                    weather = weather,
                     onOpenPlace = { selected = it },
                     onBuild = { scope.launch { trip.build() } },
                 )
@@ -249,7 +252,7 @@ fun MapScreen(api: PlacesApi, routing: RoutingApi, wiki: WikiApi) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TripPanel(trip: TripState, onOpenPlace: (Place) -> Unit, onBuild: () -> Unit) {
+private fun TripPanel(trip: TripState, weather: WeatherApi, onOpenPlace: (Place) -> Unit, onBuild: () -> Unit) {
     val saved = remember { SavedTrips() }
     var savedList by remember { mutableStateOf(saved.all()) }
     var savedMessage by remember { mutableStateOf<String?>(null) }
@@ -338,6 +341,7 @@ private fun TripPanel(trip: TripState, onOpenPlace: (Place) -> Unit, onBuild: ()
             }
             savedMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp)) }
             OfflinePackList()
+            TripAlerts(trip.stops.toList(), trip.allPathPoints(), weather)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
                 items(trip.plan) { d ->
                     FilterChip(

@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.ritik.musafir.data.PlacesApi
+import com.ritik.musafir.data.WeatherApi
 import com.ritik.musafir.data.WikiApi
 import com.ritik.musafir.data.WikiInfo
 import com.ritik.musafir.model.Place
@@ -55,6 +56,7 @@ fun PlaceSheet(
     place: Place,
     api: PlacesApi,
     wiki: WikiApi,
+    weather: WeatherApi,
     inTrip: Boolean,
     onToggleTrip: () -> Unit,
     onOpenPlace: (Place) -> Unit,
@@ -170,6 +172,8 @@ fun PlaceSheet(
             Spacer(Modifier.size(8.dp))
             Text("Hours: $it", style = MaterialTheme.typography.bodySmall)
         }
+
+        BeforeYouGo(place, weather)
 
         if (nearby.isNotEmpty()) {
             Spacer(Modifier.size(16.dp))
