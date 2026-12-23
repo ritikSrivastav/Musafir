@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.ritik.musafir.data.PlacesApi
 import com.ritik.musafir.data.WikiApi
-import com.ritik.musafir.data.WikiSummary
+import com.ritik.musafir.data.WikiInfo
 import com.ritik.musafir.model.Place
 import com.ritik.musafir.model.PlaceDetails
 import com.ritik.musafir.model.stateName
@@ -61,7 +61,7 @@ fun PlaceSheet(
     onClose: () -> Unit,
 ) {
     var details by remember(place.id) { mutableStateOf<PlaceDetails?>(null) }
-    var summary by remember(place.id) { mutableStateOf<WikiSummary?>(null) }
+    var summary by remember(place.id) { mutableStateOf<WikiInfo?>(null) }
     var nearby by remember(place.id) { mutableStateOf<List<Place>>(emptyList()) }
     var loading by remember(place.id) { mutableStateOf(true) }
 
@@ -71,7 +71,7 @@ fun PlaceSheet(
             val d = api.getPlace(place.id)
             details = d
             nearby = api.nearby(place.lat, place.lng, radiusKm = 10.0, limit = 13).filter { it.id != place.id }.take(12)
-            summary = wiki.summary(d?.wikipedia, place.name)
+            summary = wiki.info(d?.wikidata, d?.wikipedia, place.name, place.lat, place.lng)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -121,14 +121,17 @@ fun PlaceSheet(
         Spacer(Modifier.size(12.dp))
         when {
             loading -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            summary != null -> {
-                Text(summary!!.extract, style = MaterialTheme.typography.bodyMedium, maxLines = 8, overflow = TextOverflow.Ellipsis)
-                Text(
-                    "From Wikipedia",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(top = 4.dp).clickable { uri.openUri(summary!!.pageUrl) },
-                )
+            summary?.extract != null -> {
+                val info = summary!!
+                Text(info.extract!!, style = MaterialTheme.typography.bodyMedium, maxLines = 8, overflow = TextOverflow.Ellipsis)
+                info.wikipediaUrl?.let { url ->
+                    Text(
+                        "From Wikipedia: ${info.title}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = 4.dp).clickable { uri.openUri(url) },
+                    )
+                }
             }
             details?.description != null -> Text(details!!.description!!, style = MaterialTheme.typography.bodyMedium)
             else -> Text(
@@ -152,7 +155,8 @@ fun PlaceSheet(
             )
             AssistChip(
                 onClick = {
-                    val page = details?.wikivoyage?.let { "https://en.wikivoyage.org/wiki/${it.replace(' ', '_')}" }
+                    val page = summary?.wikivoyageUrl
+                        ?: details?.wikivoyage?.let { "https://en.wikivoyage.org/wiki/${it.replace(' ', '_')}" }
                         ?: "https://en.wikivoyage.org/w/index.php?search=${place.name.encodeURLParameter()}"
                     uri.openUri(page)
                 },

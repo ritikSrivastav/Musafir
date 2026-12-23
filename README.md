@@ -9,9 +9,9 @@ Android first, desktop next, from one Kotlin Multiplatform codebase.
 1. Place database, OpenStreetMap importer, search screen: **done.** 8,536 places loaded (Himachal 5,027, Uttarakhand 3,509), app connected to Supabase
 2. Map screen (MapLibre Compose + OpenFreeMap tiles): **done.** Search, category chips, pins, tap a pin to open it
 3. Itinerary engine: **done.** OSRM road times, stop ordering (nearest neighbour + 2-opt), day split by pace, walk / auto / taxi per leg, route drawn per day
-4. Place pages: **done.** Wikipedia summary and photo, YouTube vlog / blog / Wikivoyage links, directions, nearby places
+4. Place pages: **done.** Wikipedia summary and Wikimedia Commons photo (found through the place's Wikidata tag, or a nearby article whose title matches allowing spelling variants like Hadimba/Hidimba), YouTube vlog / blog / Wikivoyage links, directions, nearby places
 5. Research engine: blog and vlog summaries with sources
-6. Offline maps and trips
+6. Offline maps and trips: **done.** Save trips on the device and reopen them later; download the trip area's map (zoom 8–14) for use without signal
 7. Curated treks, permits and road alerts for Himachal and Uttarakhand
 8. All-India rollout
 9. Desktop app
@@ -33,7 +33,9 @@ Musafir/                    open this folder in Android Studio
     └── test_osm_import.py  offline tests
 ```
 
-Tech: Kotlin 2.5.0, MapLibre Compose 0.22.0, Coil 3.3, Compose Multiplatform 1.13.0, AGP 9.4.1, Gradle 9.6.0, compileSdk 37.2, Ktor 3.6, Supabase (Postgres + PostGIS), Python 3 for the pipeline.
+Everything uses free, keyless sources: OpenStreetMap, OpenFreeMap, OSRM, Wikipedia, Wikidata, Wikimedia Commons, Wikivoyage. No Google APIs.
+
+Tech: Kotlin 2.5.0, multiplatform-settings 1.3, MapLibre Compose 0.22.0, Coil 3.3, Compose Multiplatform 1.13.0, AGP 9.4.1, Gradle 9.6.0, compileSdk 37.2, Ktor 3.6, Supabase (Postgres + PostGIS), Python 3 for the pipeline.
 
 ## Setup
 

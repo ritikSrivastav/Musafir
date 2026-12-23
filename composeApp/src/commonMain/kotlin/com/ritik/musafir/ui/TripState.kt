@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.ritik.musafir.data.RoutingApi
+import com.ritik.musafir.data.SavedTrip
 import com.ritik.musafir.model.Place
 import com.ritik.musafir.planner.DayPlan
 import com.ritik.musafir.planner.ItineraryPlanner
@@ -26,6 +27,25 @@ class TripState(private val routing: RoutingApi) {
         private set
     var error by mutableStateOf<String?>(null)
         private set
+
+    /** Name shown for the trip and used when saving; defaults to the first stop. */
+    var name by mutableStateOf("")
+
+    fun displayName() = name.ifBlank { stops.firstOrNull()?.let { "Trip from ${it.name}" } ?: "My trip" }
+
+    fun toSaved() = SavedTrip(displayName(), pace, stops.toList())
+
+    fun load(trip: SavedTrip) {
+        stops.clear()
+        stops += trip.stops
+        pace = trip.pace
+        name = trip.name
+        clearPlan()
+    }
+
+    /** Every point of every day's route, for sizing the offline map. */
+    fun allPathPoints(): List<LatLng> =
+        paths.values.flatten().ifEmpty { stops.map { LatLng(it.lat, it.lng) } }
 
     fun contains(place: Place) = stops.any { it.id == place.id }
 

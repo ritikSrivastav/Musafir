@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -50,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ritik.musafir.data.PlacesApi
 import com.ritik.musafir.data.RoutingApi
+import com.ritik.musafir.data.SavedTrips
 import com.ritik.musafir.data.WikiApi
 import com.ritik.musafir.model.Category
 import com.ritik.musafir.model.Place
@@ -221,6 +223,7 @@ fun MapScreen(api: PlacesApi, routing: RoutingApi, wiki: WikiApi) {
             shadowElevation = 12.dp,
             modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(max = 460.dp),
         ) {
+          Box(Modifier.navigationBarsPadding()) {
             val place = selected
             if (place != null) {
                 PlaceSheet(
@@ -239,6 +242,7 @@ fun MapScreen(api: PlacesApi, routing: RoutingApi, wiki: WikiApi) {
                     onBuild = { scope.launch { trip.build() } },
                 )
             }
+          }
         }
     }
 }
@@ -246,6 +250,9 @@ fun MapScreen(api: PlacesApi, routing: RoutingApi, wiki: WikiApi) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TripPanel(trip: TripState, onOpenPlace: (Place) -> Unit, onBuild: () -> Unit) {
+    val saved = remember { SavedTrips() }
+    var savedList by remember { mutableStateOf(saved.all()) }
+    var savedMessage by remember { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp)) {
         if (trip.plan.isEmpty()) {
             Text("Your trip", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
@@ -255,6 +262,26 @@ private fun TripPanel(trip: TripState, onOpenPlace: (Place) -> Unit, onBuild: ()
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )
+            if (trip.stops.isEmpty() && savedList.isNotEmpty()) {
+                Spacer(Modifier.size(12.dp))
+                Text("Saved trips", style = MaterialTheme.typography.titleSmall)
+                savedList.forEach { t ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable { trip.load(t); onBuild() }.padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(t.name, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                "${t.stops.size} places · ${t.pace.label} pace",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        TextButton(onClick = { saved.delete(t.name); savedList = saved.all() }) { Text("Delete") }
+                    }
+                }
+            }
             if (trip.stops.isNotEmpty()) {
                 Spacer(Modifier.size(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -298,6 +325,19 @@ private fun TripPanel(trip: TripState, onOpenPlace: (Place) -> Unit, onBuild: ()
                 )
                 TextButton(onClick = { trip.clearPlan() }) { Text("Edit stops") }
             }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = {
+                        saved.save(trip.toSaved())
+                        savedList = saved.all()
+                        savedMessage = "Saved \"${trip.displayName()}\" on this device. Find it under Your trip."
+                    },
+                    modifier = Modifier.weight(1f),
+                ) { Text("Save trip") }
+                OfflineDownloadButton(trip.displayName(), trip.allPathPoints(), Modifier.weight(1f))
+            }
+            savedMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp)) }
+            OfflinePackList()
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
                 items(trip.plan) { d ->
                     FilterChip(
@@ -355,6 +395,7 @@ private fun TripPanel(trip: TripState, onOpenPlace: (Place) -> Unit, onBuild: ()
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Spacer(Modifier.size(8.dp))
             Spacer(Modifier.size(8.dp))
             OutlinedButton(onClick = { trip.clearPlan() }, modifier = Modifier.fillMaxWidth()) { Text("Change pace or stops") }
         }

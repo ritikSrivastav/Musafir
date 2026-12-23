@@ -7,6 +7,7 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
+import kotlinx.serialization.Serializable
 
 data class LatLng(val lat: Double, val lng: Double)
 
@@ -15,6 +16,7 @@ data class TravelMatrix(val seconds: List<List<Double>>, val meters: List<List<D
     val size: Int get() = seconds.size
 }
 
+@Serializable
 enum class Pace(val label: String, val activeHours: Int) {
     RELAXED("Relaxed", 6),
     NORMAL("Normal", 9),
