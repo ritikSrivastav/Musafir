@@ -7,16 +7,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.ritik.musafir.data.PlacesApi
-import com.ritik.musafir.ui.SearchScreen
+import com.ritik.musafir.data.RoutingApi
+import com.ritik.musafir.data.WikiApi
+import com.ritik.musafir.ui.MapScreen
 import com.ritik.musafir.ui.TravelTheme
 
 /** Shared entry point for Android and desktop. */
 @Composable
 fun App() {
     val api = remember { PlacesApi(AppConfig.SUPABASE_URL, AppConfig.SUPABASE_PUBLISHABLE_KEY) }
+    val routing = remember { RoutingApi() }
+    val wiki = remember { WikiApi() }
     TravelTheme {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            SearchScreen(api)
+            MapScreen(api, routing, wiki)
         }
     }
 }

@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.maplibreCompose)
 }
 
 kotlin {
@@ -19,7 +20,8 @@ kotlin {
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
     jvm("desktop") {
-        compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+        // MapLibre's desktop engine ships Java 25 bytecode and needs Java 25 to run.
+        compilerOptions { jvmTarget.set(JvmTarget.JVM_25) }
     }
 
     sourceSets {
@@ -35,6 +37,12 @@ kotlin {
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.serialization.kotlinx.json)
+            implementation(maplibreCompose.core)
+            implementation(libs.coil.compose)
+            implementation(libs.coil.network.ktor3)
+        }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
         }
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)
@@ -43,6 +51,7 @@ kotlin {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing)
             implementation(libs.ktor.client.okhttp)
+            runtimeOnly(maplibreCompose.desktopRuntime.currentOs)
         }
     }
 }

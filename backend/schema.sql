@@ -82,7 +82,13 @@ as $$
     case when p_lat is null or p_lng is null then null
          else st_distance(p.location, st_setsrid(st_makepoint(p_lng, p_lat), 4326)::geography) / 1000.0
     end                                                          as distance_km,
-    case when p_q is null then 0::real else similarity(p.name, p_q) end as score
+    case when p_q is null then 0::real else (
+      similarity(p.name, p_q)
+      + case when p.name ilike p_q || '%' then 0.5          -- name starts with the query
+             when p.name ilike '% ' || p_q || '%' then 0.3   -- a word in the name starts with it
+             else 0 end
+      + case when p_cat is null and p.category in ('stay', 'food') then -0.5 else 0 end  -- sights before hotels
+    )::real end as score
   from places p
   where (p_cat is null or p.category = p_cat)
     and (p_q is null or p.name ilike '%' || p_q || '%' or p.name % p_q)
@@ -93,3 +99,33 @@ as $$
 $$;
 
 grant execute on function search_places(text, place_category, double precision, double precision, double precision, integer) to anon, authenticated;
+
+-- One place with the extra fields the place page needs.
+-- Called from the app as POST /rest/v1/rpc/get_place
+create or replace function get_place(p_id bigint)
+returns jsonb
+language sql
+stable
+as $$
+  select jsonb_build_object(
+    'id', p.id,
+    'name', p.name,
+    'name_hi', p.name_hi,
+    'category', p.category,
+    'subcategory', p.subcategory,
+    'state', p.state,
+    'lat', st_y(p.location::geometry),
+    'lng', st_x(p.location::geometry),
+    'elevation_m', p.elevation_m,
+    'wikidata', p.wikidata,
+    'wikipedia', p.wikipedia,
+    'website', p.website,
+    'wikivoyage', p.tags ->> 'wikivoyage',
+    'opening_hours', p.tags ->> 'opening_hours',
+    'description', coalesce(p.tags ->> 'description:en', p.tags ->> 'description')
+  )
+  from places p
+  where p.id = p_id;
+$$;
+
+grant execute on function get_place(bigint) to anon, authenticated;

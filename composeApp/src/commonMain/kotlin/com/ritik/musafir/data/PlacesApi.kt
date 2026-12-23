@@ -2,23 +2,18 @@ package com.ritik.musafir.data
 
 import com.ritik.musafir.model.Category
 import com.ritik.musafir.model.Place
-import io.ktor.client.HttpClient
+import com.ritik.musafir.model.PlaceDetails
 import io.ktor.client.call.body
-import io.ktor.client.plugins.HttpTimeout
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
-import io.ktor.http.ContentType
-import io.ktor.http.contentType
-import io.ktor.http.isSuccess
+import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
-import io.ktor.serialization.kotlinx.json.json
-import kotlinx.serialization.ExperimentalSerializationApi
+import io.ktor.http.ContentType
+import io.ktor.http.content.TextContent
+import io.ktor.http.isSuccess
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 
 @Serializable
 private data class SearchRequest(
@@ -30,7 +25,8 @@ private data class SearchRequest(
     @SerialName("p_limit") val limit: Int? = null,
 )
 
-class ApiException(message: String) : Exception(message)
+@Serializable
+private data class GetPlaceRequest(@SerialName("p_id") val id: Long)
 
 /**
  * Talks to Supabase's REST API (PostgREST). The publishable key is meant to be public;
@@ -41,19 +37,15 @@ class PlacesApi(
     private val baseUrl: String,
     private val publishableKey: String,
 ) {
-    @OptIn(ExperimentalSerializationApi::class)
-    private val json = Json {
-        ignoreUnknownKeys = true
-        explicitNulls = false // omit nulls so the SQL defaults apply
-    }
-
-    // No engine named: Ktor picks OkHttp from the classpath on Android and desktop.
-    private val client = HttpClient {
-        install(ContentNegotiation) { json(json) }
-        install(HttpTimeout) { requestTimeoutMillis = 15_000 }
-        defaultRequest {
+    private suspend fun rpc(name: String, jsonBody: String): HttpResponse {
+        val response = SharedHttp.post("${baseUrl.trimEnd('/')}/rest/v1/rpc/$name") {
             header("apikey", publishableKey)
+            setBody(TextContent(jsonBody, ContentType.Application.Json))
         }
+        if (!response.status.isSuccess()) {
+            throw ApiException("$name failed (${response.status.value}): ${response.bodyAsText().take(200)}")
+        }
+        return response
     }
 
     suspend fun search(
@@ -63,14 +55,21 @@ class PlacesApi(
         lng: Double? = null,
         radiusKm: Double? = null,
         limit: Int = 30,
-    ): List<Place> {
-        val response = client.post("${baseUrl.trimEnd('/')}/rest/v1/rpc/search_places") {
-            contentType(ContentType.Application.Json)
-            setBody(SearchRequest(query?.takeIf { it.isNotBlank() }, category, lat, lng, radiusKm, limit))
-        }
-        if (!response.status.isSuccess()) {
-            throw ApiException("Search failed (${response.status.value}): ${response.bodyAsText().take(200)}")
-        }
-        return response.body()
-    }
+    ): List<Place> =
+        rpc(
+            "search_places",
+            AppJson.encodeToString(
+                SearchRequest.serializer(),
+                SearchRequest(query?.takeIf { it.isNotBlank() }, category, lat, lng, radiusKm, limit),
+            ),
+        ).body()
+
+    /** Places near a point, nearest first, optionally of one category. */
+    suspend fun nearby(lat: Double, lng: Double, radiusKm: Double, category: Category? = null, limit: Int = 12): List<Place> =
+        search(query = null, category = category, lat = lat, lng = lng, radiusKm = radiusKm, limit = 100)
+            .sortedBy { it.distanceKm ?: Double.MAX_VALUE }
+            .take(limit)
+
+    suspend fun getPlace(id: Long): PlaceDetails? =
+        rpc("get_place", AppJson.encodeToString(GetPlaceRequest.serializer(), GetPlaceRequest(id))).body()
 }
